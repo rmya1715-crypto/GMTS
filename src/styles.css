@@ -38,8 +38,7 @@ select {
 
 h1 {
   margin-bottom: 4px;
-  color:aqua;
-  
+  color: var(--purple);
 }
 
 button:focus-visible,
