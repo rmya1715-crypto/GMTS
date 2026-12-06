@@ -4,6 +4,7 @@ import TaskForm from './components/TaskForm.jsx';
 import TaskList from './components/TaskList.jsx';
 import WeeklyPlanner from './components/WeeklyPlanner.jsx';
 import { loadTasks, saveTasks } from './services/taskStorage.js';
+import ChatBot from './components/ChatBot.jsx';
 
 const SAMPLE_TASKS_VERSION = 1;
 const CATEGORIES = ['Academic', 'Training', 'Personal'];
@@ -389,7 +390,9 @@ function App() {
             <TaskForm onSubmit={handleSave} editingTask={editingTask} onCancel={handleCancelEdit} />
           </section>
         </div>
-      )}
+      )} 
+
+      <ChatBot tasks={tasks} today={today} />
     </div>
   );
 }
