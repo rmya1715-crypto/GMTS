@@ -4,6 +4,7 @@ import TaskForm from './components/TaskForm.jsx';
 import TaskList from './components/TaskList.jsx';
 import NotificationSettings from './components/NotificationSettings.jsx';
 import WeeklyPlanner from './components/WeeklyPlanner.jsx';
+import ProductivityAnalytics from './components/ProductivityAnalytics.jsx';
 import { loadTasks, saveTasks } from './services/taskStorage.js';
 import ChatBot from './components/ChatBot.jsx';
 
@@ -184,7 +185,7 @@ function App() {
     setIsFormOpen(false);
   }
 
-  // Delete tasks and their associated reminders.
+  // Delete tasks and update analytics and reminders.
   function handleDelete(id) {
     const confirmed = window.confirm(
       'Are you sure you want to delete this task?'
@@ -376,6 +377,39 @@ function App() {
             <span>Study planner</span>
           </button>
 
+          {/* Productivity Analytics */}
+
+          <button
+            className={
+              activeView === 'analytics'
+                ? 'nav-link active'
+                : 'nav-link'
+            }
+            type="button"
+            onClick={() => setActiveView('analytics')}
+          >
+            <span className="nav-icon">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 3v18h18" />
+                <path d="M7 16v-4" />
+                <path d="M12 16V8" />
+                <path d="M17 16V5" />
+              </svg>
+            </span>
+
+            <span>Productivity Analytics</span>
+          </button>
+
         </nav>
 
         {/* Categories */}
@@ -467,6 +501,8 @@ function App() {
                 ? 'Calendar'
                 : activeView === 'planner'
                 ? 'Study planner'
+                : activeView === 'analytics'
+                ? 'Productivity Analytics'
                 : 'My tasks'}
             </strong>
           </div>
@@ -499,8 +535,9 @@ function App() {
             <div>
 
               <p className="eyebrow">
-                A little structure. More room for
-                everything you do.
+                {activeView === 'analytics'
+                  ? 'Understand your progress. Build better habits.'
+                  : 'A little structure. More room for everything you do.'}
               </p>
 
               <h1>
@@ -508,6 +545,8 @@ function App() {
                   ? 'Your calendar'
                   : activeView === 'planner'
                   ? 'Your study planner'
+                  : activeView === 'analytics'
+                  ? 'Your productivity'
                   : 'Find your flow, Alex'}
 
                 {' '}
@@ -517,6 +556,8 @@ function App() {
                     ? '▦'
                     : activeView === 'planner'
                     ? '◷'
+                    : activeView === 'analytics'
+                    ? '↗'
                     : '✳'}
                 </span>
               </h1>
@@ -524,6 +565,8 @@ function App() {
               <p className="welcome-caption">
                 {activeView === 'calendar'
                   ? 'Your tasks, right where they belong.'
+                  : activeView === 'analytics'
+                  ? 'Track your performance and celebrate your progress.'
                   : 'Make space for what matters today.'}
               </p>
 
@@ -545,115 +588,117 @@ function App() {
 
           {/* Dashboard Statistics */}
 
-          <section
-            className="stats-grid"
-            aria-label="Task summary"
-          >
+          {activeView !== 'analytics' && (
+            <section
+              className="stats-grid"
+              aria-label="Task summary"
+            >
 
-            {/* Open Tasks */}
+              {/* Open Tasks */}
 
-            <article className="stat-card">
+              <article className="stat-card">
 
-              <div className="stat-label">
-                Open tasks
-                <span className="stat-icon">▦</span>
-              </div>
+                <div className="stat-label">
+                  Open tasks
+                  <span className="stat-icon">▦</span>
+                </div>
 
-              <div className="stat-value">
-                {
-                  tasks.filter(
-                    (task) => !task.completed
-                  ).length
-                }
-
-                <small>
-                  {' '}across{' '}
+                <div className="stat-value">
                   {
-                    CATEGORIES.filter(
-                      (category) =>
-                        categoryCounts[category] > 0
+                    tasks.filter(
+                      (task) => !task.completed
                     ).length
                   }
-                  {' '}categories
-                </small>
-              </div>
 
-            </article>
+                  <small>
+                    {' '}across{' '}
+                    {
+                      CATEGORIES.filter(
+                        (category) =>
+                          categoryCounts[category] > 0
+                      ).length
+                    }
+                    {' '}categories
+                  </small>
+                </div>
 
-            {/* Due Today */}
+              </article>
 
-            <article className="stat-card">
+              {/* Due Today */}
 
-              <div className="stat-label">
-                Due today
-                <span className="stat-icon">▧</span>
-              </div>
+              <article className="stat-card">
 
-              <div className="stat-value">
-                {
-                  tasks.filter(
-                    (task) =>
-                      task.dueDate === today &&
-                      !task.completed
-                  ).length
-                }
+                <div className="stat-label">
+                  Due today
+                  <span className="stat-icon">▧</span>
+                </div>
 
-                <small>
-                  {' '}let's make a plan
-                </small>
-              </div>
+                <div className="stat-value">
+                  {
+                    tasks.filter(
+                      (task) =>
+                        task.dueDate === today &&
+                        !task.completed
+                    ).length
+                  }
 
-            </article>
+                  <small>
+                    {' '}let's make a plan
+                  </small>
+                </div>
 
-            {/* In Progress */}
+              </article>
 
-            <article className="stat-card">
+              {/* In Progress */}
 
-              <div className="stat-label">
-                In progress
-                <span className="stat-icon">◷</span>
-              </div>
+              <article className="stat-card">
 
-              <div className="stat-value">
-                {
-                  tasks.filter(
-                    (task) => !task.completed
-                  ).length
-                }
+                <div className="stat-label">
+                  In progress
+                  <span className="stat-icon">◷</span>
+                </div>
 
-                <small>
-                  {' '}keep the momentum
-                </small>
-              </div>
+                <div className="stat-value">
+                  {
+                    tasks.filter(
+                      (task) => !task.completed
+                    ).length
+                  }
 
-            </article>
+                  <small>
+                    {' '}keep the momentum
+                  </small>
+                </div>
 
-            {/* Completed */}
+              </article>
 
-            <article className="stat-card">
+              {/* Completed */}
 
-              <div className="stat-label">
-                Completed
-                <span className="stat-icon">✓</span>
-              </div>
+              <article className="stat-card">
 
-              <div className="stat-value">
-                {
-                  tasks.filter(
-                    (task) => task.completed
-                  ).length
-                }
+                <div className="stat-label">
+                  Completed
+                  <span className="stat-icon">✓</span>
+                </div>
 
-                <small>
-                  {' '}nice work so far
-                </small>
-              </div>
+                <div className="stat-value">
+                  {
+                    tasks.filter(
+                      (task) => task.completed
+                    ).length
+                  }
 
-            </article>
+                  <small>
+                    {' '}nice work so far
+                  </small>
+                </div>
 
-          </section>
+              </article>
 
-          {/* Calendar, Weekly Planner, or Task View */}
+            </section>
+          )}
+
+          {/* Calendar, Study Planner, Analytics, or Task View */}
 
           {activeView === 'calendar' ? (
 
@@ -670,6 +715,10 @@ function App() {
               today={today}
               onEdit={handleEdit}
             />
+
+          ) : activeView === 'analytics' ? (
+
+            <ProductivityAnalytics tasks={tasks} />
 
           ) : (
 
@@ -869,6 +918,8 @@ function App() {
 
                 </section>
 
+                {/* Calendar Shortcut */}
+
                 <button
                   className="calendar-shortcut"
                   type="button"
@@ -879,6 +930,24 @@ function App() {
                   ▦
 
                   <span>See your calendar</span>
+
+                  <span aria-hidden="true">
+                    →
+                  </span>
+                </button>
+
+                {/* Productivity Analytics Shortcut */}
+
+                <button
+                  className="calendar-shortcut"
+                  type="button"
+                  onClick={() =>
+                    setActiveView('analytics')
+                  }
+                >
+                  ↗
+
+                  <span>View your productivity</span>
 
                   <span aria-hidden="true">
                     →
