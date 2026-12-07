@@ -4,7 +4,9 @@ import CalendarView from './components/CalendarView.jsx';
 import TaskForm from './components/TaskForm.jsx';
 import TaskList from './components/TaskList.jsx';
 import NotificationSettings from './components/NotificationSettings.jsx';
+import WeeklyPlanner from './components/WeeklyPlanner.jsx';
 import { loadTasks, saveTasks } from './services/taskStorage.js';
+import ChatBot from './components/ChatBot.jsx';
 
 const SAMPLE_TASKS_VERSION = 1;
 
@@ -419,7 +421,17 @@ function App() {
           >
             <span className="nav-icon">▤</span>
             <span>Calendar</span>
+            <span className="nav-icon">▤</span><span>Calendar</span>
+          </button>           
+          
+          <button
+            className={activeView === 'planner' ? 'nav-link active' : 'nav-link'}
+            type="button"
+            onClick={() => setActiveView('planner')}
+          >
+            <span className="nav-icon">◷</span><span>Study planner</span>
           </button>
+
         </nav>
 
         {/* Categories */}
@@ -528,6 +540,9 @@ function App() {
             <NotificationSettings tasks={tasks} />
 
           </div>
+          <div className="breadcrumb"><span>⌂</span><span>Workspace</span><span>›</span><strong>{activeView === 'calendar' ? 'Calendar' : activeView === 'planner' ? 'Study planner' : 'My tasks'
+            }</strong></div>
+          <time>{formatDate(new Date())}</time>
         </header>
 
         {/* Dashboard */}
@@ -560,6 +575,9 @@ function App() {
                   ? 'Your tasks, right where they belong.'
                   : 'Make space for what matters today.'}
               </p>
+              <p className="eyebrow">A little structure. More room for everything you do.</p>
+              <h1>{activeView === 'calendar' ? 'Your calendar' : activeView === 'planner' ? 'Your study planner' : 'Find your flow, Alex'} <span aria-hidden="true">{activeView === 'calendar' ? '▦' : activeView === 'planner' ? '◷' : '✳'}</span></h1>
+              <p className="welcome-caption">{activeView === 'calendar' ? 'Your tasks, right where they belong.' : 'Make space for what matters today.'}</p>
             </div>
 
             <button
@@ -574,6 +592,7 @@ function App() {
               Create task
             </button>
           </div>
+          
 
           {/* Dashboard Statistics */}
 
@@ -679,7 +698,11 @@ function App() {
               today={today}
               onEdit={handleEdit}
             />
+            <CalendarView tasks={tasks} today={today} onEdit={handleEdit} />
+                    ) : activeView === 'planner' ? (
+            <WeeklyPlanner tasks={tasks} today={today} onEdit={handleEdit} />
           ) : (
+            
             <div className="content-grid">
 
               {/* Task List */}
@@ -922,7 +945,9 @@ function App() {
             />
           </section>
         </div>
-      )}
+      )} 
+
+      <ChatBot tasks={tasks} today={today} />
     </div>
   );
 }

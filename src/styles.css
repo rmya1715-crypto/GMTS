@@ -1258,3 +1258,274 @@ select:focus-visible {
     padding: 20px 16px;
   }
 }
+
+.task-estimate {
+  display: inline-block;
+  margin-top: 2px;
+  color: var(--purple);
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.calendar-day-hours {
+  display: block;
+  margin: 2px 0 1px;
+  color: var(--purple);
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.planner-panel {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.planner-toolbar {
+  display: flex;
+  min-width: 700px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.planner-toolbar h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.planner-toolbar p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.planner-grid {
+  display: grid;
+  min-width: 700px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.planner-day {
+  min-width: 0;
+  min-height: 190px;
+  padding: 10px 8px;
+  border-right: 1px solid #f0f1f4;
+  background: #fff;
+}
+
+.planner-day:last-child {
+  border-right: 0;
+}
+
+.planner-day.is-today {
+  background: var(--purple-pale);
+}
+
+.planner-day-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 10px;
+}
+
+.planner-day-header span {
+  color: var(--muted);
+}
+
+.planner-bar-track {
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #eceef4;
+}
+
+.planner-bar {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--purple);
+}
+
+.planner-hours {
+  margin: 5px 0 10px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.planner-tasks {
+  display: grid;
+  gap: 4px;
+}
+
+.planner-task {
+  display: grid;
+  gap: 1px;
+  padding: 4px 6px;
+  border: 0;
+  border-left: 2px solid var(--purple);
+  border-radius: 3px;
+  color: var(--purple);
+  background: var(--purple-pale);
+  font-size: 9px;
+  text-align: left;
+}
+
+.planner-task span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.planner-task small {
+  color: var(--muted);
+  font-size: 8px;
+}
+
+.planner-task.done {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.planner-empty {
+  margin: 0;
+  color: #a0a2b1;
+  font-size: 9px;
+}
+
+/* ---------- AI Chatbot ---------- */
+.chat-fab {
+  position: fixed;
+  z-index: 6;
+  right: 22px;
+  bottom: 22px;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--purple);
+  font-size: 18px;
+  box-shadow: 0 6px 18px #5c4ce040;
+  cursor: pointer;
+}
+
+.chat-panel {
+  position: fixed;
+  z-index: 6;
+  right: 22px;
+  bottom: 82px;
+  display: flex;
+  width: min(360px, calc(100vw - 32px));
+  height: min(500px, 72vh);
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 18px 50px #201e3a33;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  color: #fff;
+  background: var(--purple);
+  font-size: 12px;
+}
+
+.chat-header button {
+  border: 0;
+  color: #fff;
+  background: transparent;
+  cursor: pointer;
+}
+
+.chat-messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding: 12px;
+  background: #fafbfc;
+}
+
+.chat-bubble {
+  max-width: 85%;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 11px;
+  white-space: pre-wrap;
+}
+
+.chat-bubble.assistant {
+  align-self: flex-start;
+  color: var(--ink);
+  background: var(--purple-pale);
+}
+
+.chat-bubble.user {
+  align-self: flex-end;
+  color: #fff;
+  background: var(--purple);
+}
+
+.chat-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.chat-quick button {
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--purple);
+  background: #fff;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.chat-quick button:disabled {
+  opacity: 0.5;
+}
+
+.chat-input-row {
+  display: flex;
+  gap: 6px;
+  padding: 10px;
+}
+
+.chat-input-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid #dedfe7;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+.chat-input-row button {
+  padding: 0 12px;
+  border: 0;
+  border-radius: 5px;
+  color: #fff;
+  background: var(--purple);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.chat-input-row button:disabled {
+  opacity: 0.5;
+}
