@@ -1,0 +1,582 @@
+
+/* Notification panel */
+
+.ns-card {
+    --ns-accent: #6366f1;
+    --ns-background: #ffffff;
+    --ns-text: #1e293b;
+    --ns-muted: #64748b;
+    --ns-border: #e2e8f0;
+  
+    padding: 24px;
+    background: var(--ns-background);
+    color: var(--ns-text);
+    border: 1px solid var(--ns-border);
+    border-radius: 20px;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+    font-family: inherit;
+  }
+  
+  .ns-notification-wrapper,
+  .ns-notification-wrapper * {
+    box-sizing: border-box;
+  }
+  
+  /* Top-right notification bell */
+  
+  .ns-notification-wrapper {
+    position: fixed;
+    top: 20px;
+    right: 24px;
+    z-index: 1000;
+  }
+  
+  .ns-bell-button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    background: #ffffff;
+    color: #6366f1;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: all 0.2s ease;
+  }
+  
+  .ns-bell-button:hover {
+    background: #eef2ff;
+    transform: translateY(-2px);
+  }
+  
+  .ns-bell-button:focus-visible {
+    outline: 3px solid #a5b4fc;
+    outline-offset: 3px;
+  }
+  
+  /* Live notification counter */
+  
+  .ns-notification-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 5px;
+    background: #ef4444;
+    color: #ffffff;
+    border: 2px solid #ffffff;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+  }
+  
+  /* Notification popup */
+  
+  .ns-popup {
+    position: absolute;
+    top: 58px;
+    right: 0;
+    width: 440px;
+    max-width: calc(100vw - 48px);
+    max-height: calc(100vh - 100px);
+    max-height: calc(100dvh - 100px);
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.18);
+    animation: ns-slide-in 0.2s ease;
+  }
+  
+  .ns-popup[hidden] {
+    display: none;
+  }
+  
+  /* Close button */
+  
+  .ns-close-button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ns-muted);
+    font-size: 24px;
+    cursor: pointer;
+  }
+  
+  .ns-close-button:hover {
+    background: rgba(148, 163, 184, 0.15);
+  }
+  
+  /* Notification header */
+  
+  .ns-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 10px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--ns-border);
+  }
+  
+  .ns-header-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: linear-gradient(
+      135deg,
+      #6366f1,
+      #818cf8
+    );
+    font-size: 24px;
+  }
+  
+  .ns-heading {
+    flex: 1;
+    min-width: 130px;
+  }
+  
+  .ns-heading h2 {
+    margin: 0;
+    color: var(--ns-text);
+    font-size: 21px;
+    font-weight: 700;
+  }
+  
+  .ns-heading p {
+    margin: 5px 0 0;
+    color: var(--ns-muted);
+    font-size: 12px;
+  }
+  
+  .ns-status {
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  
+  .ns-status.active {
+    color: #15803d;
+    background: #dcfce7;
+  }
+  
+  .ns-status.inactive {
+    color: #64748b;
+    background: #f1f5f9;
+  }
+  
+  /* Notification preferences */
+  
+  .ns-section-label {
+    margin-top: 22px;
+    margin-bottom: 8px;
+    color: var(--ns-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+  }
+  
+  .ns-setting-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--ns-border);
+  }
+  
+  .ns-setting-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: #f1f5f9;
+    font-size: 17px;
+  }
+  
+  .ns-setting-info {
+    flex: 1;
+    min-width: 0;
+  }
+  
+  .ns-setting-info h4,
+  .ns-reminder-info h4 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ns-text);
+  }
+  
+  .ns-setting-info p,
+  .ns-reminder-info p {
+    margin: 5px 0 0;
+    font-size: 12px;
+    color: var(--ns-muted);
+  }
+  
+  /* Modern toggle switches */
+  
+  .ns-switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 26px;
+    flex-shrink: 0;
+    margin: 0;
+  }
+  
+  .ns-switch input {
+    opacity: 0;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+  }
+  
+  .ns-slider {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    background: #cbd5e1;
+    border-radius: 30px;
+    transition: 0.25s ease;
+  }
+  
+  .ns-slider::before {
+    content: "";
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    left: 3px;
+    bottom: 3px;
+    background: #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+    transition: 0.25s ease;
+  }
+  
+  .ns-switch input:checked + .ns-slider {
+    background: var(--ns-accent);
+  }
+  
+  .ns-switch input:checked + .ns-slider::before {
+    transform: translateX(20px);
+  }
+  
+  .ns-switch input:disabled + .ns-slider {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  
+  .ns-switch input:focus-visible + .ns-slider {
+    outline: 3px solid #a5b4fc;
+    outline-offset: 3px;
+  }
+  
+  /* Reminder timing dropdown */
+  
+  .ns-select {
+    width: auto;
+    max-width: 145px;
+    padding: 10px;
+    border: 1px solid var(--ns-border);
+    border-radius: 10px;
+    background: var(--ns-background);
+    color: var(--ns-text);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  
+  .ns-select:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  /* Save preferences button */
+  
+  .ns-save-button {
+    width: 100%;
+    margin-top: 22px;
+    padding: 13px 20px;
+    border: none;
+    border-radius: 12px;
+    background: var(--ns-accent);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+  }
+  
+  .ns-save-button:hover {
+    background: #4f46e5;
+    transform: translateY(-1px);
+  }
+  
+  .ns-save-button.saved {
+    background: #16a34a;
+  }
+  
+  .ns-success-message {
+    color: #16a34a;
+    text-align: center;
+    font-size: 12px;
+  }
+  
+  /* Assignment reminders */
+  
+  .ns-reminder-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 26px;
+    margin-bottom: 12px;
+  }
+  
+  .ns-reminder-header h3 {
+    margin: 0;
+    color: var(--ns-text);
+    font-size: 16px;
+  }
+  
+  .ns-reminder-header span {
+    color: var(--ns-muted);
+    font-size: 12px;
+  }
+  
+  .ns-reminder-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .ns-reminder {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--ns-border);
+    border-radius: 12px;
+    transition: 0.2s ease;
+  }
+  
+  .ns-reminder:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  }
+  
+  .ns-reminder-info {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  
+  .ns-reminder-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  
+  /* Reminder status colors */
+  
+  .ns-reminder.overdue {
+    border-left: 4px solid #ef4444;
+  }
+  
+  .ns-reminder.today {
+    border-left: 4px solid #f59e0b;
+  }
+  
+  .ns-reminder.upcoming {
+    border-left: 4px solid #6366f1;
+  }
+  
+  .ns-reminder.overdue .ns-reminder-icon,
+  .ns-badge.overdue {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+  
+  .ns-reminder.today .ns-reminder-icon,
+  .ns-badge.today {
+    background: #fef3c7;
+    color: #b45309;
+  }
+  
+  .ns-reminder.upcoming .ns-reminder-icon,
+  .ns-badge.upcoming {
+    background: #eef2ff;
+    color: #4f46e5;
+  }
+  
+  .ns-badge {
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  
+  /* Empty notification state */
+  
+  .ns-empty {
+    padding: 28px 15px;
+    text-align: center;
+    border: 1px dashed var(--ns-border);
+    border-radius: 14px;
+    color: var(--ns-muted);
+  }
+  
+  .ns-empty span {
+    font-size: 30px;
+  }
+  
+  .ns-empty h4 {
+    margin: 12px 0 5px;
+    color: var(--ns-text);
+  }
+  
+  .ns-empty p {
+    margin: 0;
+    font-size: 13px;
+  }
+  
+  /* Popup opening animation */
+  
+  @keyframes ns-slide-in {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  /* Dark mode support */
+  
+  @media (prefers-color-scheme: dark) {
+    .ns-card {
+      --ns-background: #1e293b;
+      --ns-text: #f1f5f9;
+      --ns-muted: #94a3b8;
+      --ns-border: #334155;
+    }
+  
+    .ns-setting-icon {
+      background: #334155;
+    }
+  
+    .ns-bell-button {
+      background: #1e293b;
+      color: #a5b4fc;
+      border-color: #334155;
+    }
+  
+    .ns-bell-button:hover {
+      background: #334155;
+    }
+  
+    .ns-notification-count {
+      border-color: #1e293b;
+    }
+  
+    .ns-success-message {
+      color: #4ade80;
+    }
+  }
+  
+  /* Mobile responsive layout */
+  
+  @media (max-width: 600px) {
+    .ns-notification-wrapper {
+      top: 15px;
+      right: 15px;
+    }
+  
+    .ns-popup {
+      width: 380px;
+      max-width: calc(100vw - 30px);
+      padding: 18px;
+    }
+  
+    .ns-setting-row {
+      flex-wrap: wrap;
+    }
+  
+    .ns-setting-info {
+      min-width: 120px;
+    }
+  
+    .ns-reminder {
+      flex-wrap: wrap;
+    }
+  
+    .ns-heading h2 {
+      font-size: 19px;
+    }
+  
+    .ns-select {
+      max-width: 100%;
+    }
+  }
+  
+  /* Accessibility */
+  
+  @media (prefers-reduced-motion: reduce) {
+    .ns-popup {
+      animation: none;
+    }
+  
+    .ns-notification-wrapper * {
+      transition: none;
+    }
+  }
+/* Integrate notification bell into TaskFlow header */
+
+.ns-notification-wrapper {
+    position: relative;
+    top: auto;
+    right: auto;
+    flex-shrink: 0;
+    z-index: 1000;
+  }
+  
+  .ns-popup {
+    position: absolute;
+    top: 58px;
+    right: 0;
+    margin: 0;
+  }  
