@@ -2,10 +2,10 @@ import { useState, useEffect } from 'react';
 import CalendarView from './components/CalendarView.jsx';
 import TaskForm from './components/TaskForm.jsx';
 import TaskList from './components/TaskList.jsx';
+import NotificationSettings from './components/NotificationSettings.jsx';
 import WeeklyPlanner from './components/WeeklyPlanner.jsx';
 import { loadTasks, saveTasks } from './services/taskStorage.js';
 import ChatBot from './components/ChatBot.jsx';
-import NotificationSettings from './components/NotificationSettings.jsx';
 
 const SAMPLE_TASKS_VERSION = 1;
 const CATEGORIES = ['Academic', 'Training', 'Personal'];
@@ -80,6 +80,7 @@ function toDateKey(date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
+
   return `${year}-${month}-${day}`;
 }
 
@@ -114,16 +115,15 @@ function App() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [taskFilter, setTaskFilter] = useState('All tasks');
   const [isFormOpen, setIsFormOpen] = useState(false);
-
-  const [currentDate, setCurrentDate] = useState(
-    () => new Date()
-  );
+  const [currentDate, setCurrentDate] = useState(() => new Date());
 
   const today = toDateKey(currentDate);
 
   // Automatically update the dashboard date.
   useEffect(() => {
-    const refreshDate = () => setCurrentDate(new Date());
+    const refreshDate = () => {
+      setCurrentDate(new Date());
+    };
 
     const interval = setInterval(refreshDate, 60000);
 
@@ -240,6 +240,7 @@ function App() {
     saveTasks(updatedTasks, SAMPLE_TASKS_VERSION);
   }
 
+  // Complete or reopen subtasks.
   function handleToggleSubtaskComplete(taskId, subtaskId) {
     const updatedTasks = tasks.map((task) =>
       task.id === taskId
@@ -322,6 +323,9 @@ function App() {
           className="primary-nav"
           aria-label="Workspace views"
         >
+
+          {/* My Tasks */}
+
           <button
             className={
               activeView === 'tasks'
@@ -336,10 +340,13 @@ function App() {
           >
             <span className="nav-icon">▦</span>
             <span>My tasks</span>
+
             <span className="nav-count">
               {tasks.length}
             </span>
           </button>
+
+          {/* Calendar */}
 
           <button
             className={
@@ -422,6 +429,7 @@ function App() {
             type="button"
             onClick={() => {
               setActiveView('tasks');
+              setEditingTask(null);
               setIsFormOpen(true);
             }}
           >
@@ -489,6 +497,7 @@ function App() {
           <div className="welcome-row">
 
             <div>
+
               <p className="eyebrow">
                 A little structure. More room for
                 everything you do.
@@ -517,6 +526,7 @@ function App() {
                   ? 'Your tasks, right where they belong.'
                   : 'Make space for what matters today.'}
               </p>
+
             </div>
 
             <button
@@ -540,7 +550,10 @@ function App() {
             aria-label="Task summary"
           >
 
+            {/* Open Tasks */}
+
             <article className="stat-card">
+
               <div className="stat-label">
                 Open tasks
                 <span className="stat-icon">▦</span>
@@ -564,9 +577,13 @@ function App() {
                   {' '}categories
                 </small>
               </div>
+
             </article>
 
+            {/* Due Today */}
+
             <article className="stat-card">
+
               <div className="stat-label">
                 Due today
                 <span className="stat-icon">▧</span>
@@ -585,9 +602,13 @@ function App() {
                   {' '}let's make a plan
                 </small>
               </div>
+
             </article>
 
+            {/* In Progress */}
+
             <article className="stat-card">
+
               <div className="stat-label">
                 In progress
                 <span className="stat-icon">◷</span>
@@ -604,9 +625,13 @@ function App() {
                   {' '}keep the momentum
                 </small>
               </div>
+
             </article>
 
+            {/* Completed */}
+
             <article className="stat-card">
+
               <div className="stat-label">
                 Completed
                 <span className="stat-icon">✓</span>
@@ -623,6 +648,7 @@ function App() {
                   {' '}nice work so far
                 </small>
               </div>
+
             </article>
 
           </section>
@@ -656,6 +682,7 @@ function App() {
                 <div className="section-heading">
 
                   <div>
+
                     <h2>
                       {selectedCategory === 'All'
                         ? 'My tasks'
@@ -665,6 +692,7 @@ function App() {
                     <span className="result-count">
                       {visibleTasks.length} open
                     </span>
+
                   </div>
 
                   <button
@@ -755,6 +783,7 @@ function App() {
 
                   <p className="spotlight-kicker">
                     UP NEXT
+
                     {nextTask?.dueDate === today
                       ? ' · TODAY'
                       : ''}
@@ -795,11 +824,16 @@ function App() {
 
                 </section>
 
+                {/* Category Summary */}
+
                 <section className="rhythm-card">
 
                   <div className="rhythm-heading">
                     <h2>Your categories</h2>
-                    <span aria-hidden="true">↗</span>
+
+                    <span aria-hidden="true">
+                      ↗
+                    </span>
                   </div>
 
                   {CATEGORIES.map((category) => (
@@ -812,16 +846,19 @@ function App() {
                       }
                     >
                       <span>
+
                         <i
                           className={`category-dot ${category.toLowerCase()}`}
                         />
 
                         {category}
+
                       </span>
 
                       <strong>
                         {categoryCounts[category]}
                       </strong>
+
                     </button>
                   ))}
 
@@ -843,7 +880,9 @@ function App() {
 
                   <span>See your calendar</span>
 
-                  <span aria-hidden="true">→</span>
+                  <span aria-hidden="true">
+                    →
+                  </span>
                 </button>
 
               </aside>
@@ -859,6 +898,7 @@ function App() {
       {/* Create and Edit Task Modal */}
 
       {isFormOpen && (
+
         <div
           className="modal-backdrop"
           role="presentation"
@@ -868,14 +908,18 @@ function App() {
             }
           }}
         >
+
           <section
             className="task-modal"
             role="dialog"
             aria-modal="true"
             aria-label={
-              editingTask ? 'Edit task' : 'Create task'
+              editingTask
+                ? 'Edit task'
+                : 'Create task'
             }
           >
+
             <button
               className="modal-close"
               type="button"
@@ -891,7 +935,9 @@ function App() {
             />
 
           </section>
+
         </div>
+
       )}
 
       {/* AI Assistant Chatbot */}
@@ -902,4 +948,4 @@ function App() {
   );
 }
 
-export default App; 
+export default App;
