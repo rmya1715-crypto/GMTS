@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import CalendarView from './components/CalendarView.jsx';
 import TaskForm from './components/TaskForm.jsx';
 import TaskList from './components/TaskList.jsx';
+import NotificationSettings from './components/NotificationSettings.jsx';
 import WeeklyPlanner from './components/WeeklyPlanner.jsx';
 import { loadTasks, saveTasks } from './services/taskStorage.js';
 import ChatBot from './components/ChatBot.jsx';
@@ -79,6 +80,7 @@ function toDateKey(date) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
+
   return `${year}-${month}-${day}`;
 }
 
@@ -113,14 +115,46 @@ function App() {
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [taskFilter, setTaskFilter] = useState('All tasks');
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const today = toDateKey(new Date());
+  const [currentDate, setCurrentDate] = useState(() => new Date());
 
+  const today = toDateKey(currentDate);
+
+  // Automatically update the dashboard date.
+  useEffect(() => {
+    const refreshDate = () => {
+      setCurrentDate(new Date());
+    };
+
+    const interval = setInterval(refreshDate, 60000);
+
+    window.addEventListener('focus', refreshDate);
+
+    document.addEventListener(
+      'visibilitychange',
+      refreshDate
+    );
+
+    return () => {
+      clearInterval(interval);
+
+      window.removeEventListener('focus', refreshDate);
+
+      document.removeEventListener(
+        'visibilitychange',
+        refreshDate
+      );
+    };
+  }, []);
+
+  // Create or update tasks.
   function handleSave(taskData) {
     let updatedTasks;
 
     if (editingTask) {
       updatedTasks = tasks.map((task) =>
-        task.id === editingTask.id ? { ...task, ...taskData } : task
+        task.id === editingTask.id
+          ? { ...task, ...taskData }
+          : task
       );
     } else {
       updatedTasks = [
@@ -129,6 +163,7 @@ function App() {
           id: crypto.randomUUID(),
           ...taskData,
           completed: false,
+          subtasks: taskData.subtasks || [],
         },
       ];
     }
@@ -149,14 +184,20 @@ function App() {
     setIsFormOpen(false);
   }
 
+  // Delete tasks and their associated reminders.
   function handleDelete(id) {
-    const confirmed = window.confirm('Are you sure you want to delete this task?');
+    const confirmed = window.confirm(
+      'Are you sure you want to delete this task?'
+    );
 
     if (!confirmed) {
       return;
     }
 
-    const updatedTasks = tasks.filter((task) => task.id !== id);
+    const updatedTasks = tasks.filter(
+      (task) => task.id !== id
+    );
+
     setTasks(updatedTasks);
     saveTasks(updatedTasks, SAMPLE_TASKS_VERSION);
 
@@ -165,14 +206,19 @@ function App() {
     }
   }
 
+  // Complete or reopen tasks.
   function handleToggleComplete(id) {
     const updatedTasks = tasks.map((task) =>
-      task.id === id ? { ...task, completed: !task.completed } : task
+      task.id === id
+        ? { ...task, completed: !task.completed }
+        : task
     );
+
     setTasks(updatedTasks);
     saveTasks(updatedTasks, SAMPLE_TASKS_VERSION);
   }
 
+  // Add assignment subtasks.
   function handleAddSubtask(taskId, title) {
     const updatedTasks = tasks.map((task) =>
       task.id === taskId
@@ -180,219 +226,724 @@ function App() {
             ...task,
             subtasks: [
               ...(task.subtasks || []),
-              { id: crypto.randomUUID(), title, completed: false },
+              {
+                id: crypto.randomUUID(),
+                title,
+                completed: false,
+              },
             ],
           }
         : task
     );
+
     setTasks(updatedTasks);
     saveTasks(updatedTasks, SAMPLE_TASKS_VERSION);
   }
 
+  // Complete or reopen subtasks.
   function handleToggleSubtaskComplete(taskId, subtaskId) {
     const updatedTasks = tasks.map((task) =>
       task.id === taskId
         ? {
             ...task,
-            subtasks: (task.subtasks || []).map((subtask) =>
-              subtask.id === subtaskId
-                ? { ...subtask, completed: !subtask.completed }
-                : subtask
+            subtasks: (task.subtasks || []).map(
+              (subtask) =>
+                subtask.id === subtaskId
+                  ? {
+                      ...subtask,
+                      completed: !subtask.completed,
+                    }
+                  : subtask
             ),
           }
         : task
     );
+
     setTasks(updatedTasks);
     saveTasks(updatedTasks, SAMPLE_TASKS_VERSION);
   }
 
+  // Calculate category totals.
   const categoryCounts = Object.fromEntries(
     CATEGORIES.map((category) => [
       category,
-      tasks.filter((task) => task.category === category).length,
+      tasks.filter(
+        (task) => task.category === category
+      ).length,
     ])
   );
 
+  // Filter tasks by category and status.
   const visibleTasks = tasks.filter((task) => {
-    const matchesCategory = selectedCategory === 'All' || task.category === selectedCategory;
+    const matchesCategory =
+      selectedCategory === 'All' ||
+      task.category === selectedCategory;
+
     const matchesFilter =
       taskFilter === 'All tasks' ||
-      (taskFilter === 'Today' && task.dueDate === today) ||
-      (taskFilter === 'Upcoming' && task.dueDate > today && !task.completed) ||
-      (taskFilter === 'Completed' && task.completed);
+      (taskFilter === 'Today' &&
+        task.dueDate === today) ||
+      (taskFilter === 'Upcoming' &&
+        task.dueDate > today &&
+        !task.completed) ||
+      (taskFilter === 'Completed' &&
+        task.completed);
+
     return matchesCategory && matchesFilter;
   });
 
+  // Find the next upcoming assignment.
   const nextTask = tasks
-    .filter((task) => task.dueDate >= today && !task.completed)
-    .sort((first, second) => first.dueDate.localeCompare(second.dueDate))[0];
+    .filter(
+      (task) =>
+        task.dueDate >= today && !task.completed
+    )
+    .sort((first, second) =>
+      first.dueDate.localeCompare(second.dueDate)
+    )[0];
 
   return (
     <div className="app-shell">
+
+      {/* Sidebar */}
+
       <aside className="sidebar">
-        <div className="brand"><span className="brand-mark">T</span> Taskflow <span className="brand-dot" /></div>
-        <p className="sidebar-label">Your workspace</p>
-        <nav className="primary-nav" aria-label="Workspace views">
+
+        <div className="brand">
+          <span className="brand-mark">T</span>
+          Taskflow
+          <span className="brand-dot" />
+        </div>
+
+        <p className="sidebar-label">
+          Your workspace
+        </p>
+
+        <nav
+          className="primary-nav"
+          aria-label="Workspace views"
+        >
+
+          {/* My Tasks */}
+
           <button
-            className={activeView === 'tasks' ? 'nav-link active' : 'nav-link'}
+            className={
+              activeView === 'tasks'
+                ? 'nav-link active'
+                : 'nav-link'
+            }
             type="button"
-            onClick={() => { setSelectedCategory('All'); setActiveView('tasks'); }}
+            onClick={() => {
+              setSelectedCategory('All');
+              setActiveView('tasks');
+            }}
           >
-            <span className="nav-icon">▦</span><span>My tasks</span><span className="nav-count">{tasks.length}</span>
+            <span className="nav-icon">▦</span>
+            <span>My tasks</span>
+
+            <span className="nav-count">
+              {tasks.length}
+            </span>
           </button>
+
+          {/* Calendar */}
+
           <button
-            className={activeView === 'calendar' ? 'nav-link active' : 'nav-link'}
+            className={
+              activeView === 'calendar'
+                ? 'nav-link active'
+                : 'nav-link'
+            }
             type="button"
             onClick={() => setActiveView('calendar')}
           >
-            <span className="nav-icon">▤</span><span>Calendar</span>
-          </button>           
-          
+            <span className="nav-icon">▤</span>
+            <span>Calendar</span>
+          </button>
+
+          {/* Weekly Study Planner */}
+
           <button
-            className={activeView === 'planner' ? 'nav-link active' : 'nav-link'}
+            className={
+              activeView === 'planner'
+                ? 'nav-link active'
+                : 'nav-link'
+            }
             type="button"
             onClick={() => setActiveView('planner')}
           >
-            <span className="nav-icon">◷</span><span>Study planner</span>
+            <span className="nav-icon">◷</span>
+            <span>Study planner</span>
           </button>
 
         </nav>
 
-        <p className="sidebar-label category-heading">My categories</p>
-        <nav className="category-nav" aria-label="Filter by category">
-          <button
-            className={selectedCategory === 'Academic' ? 'category-link selected' : 'category-link'}
-            type="button"
-            onClick={() => { setSelectedCategory('Academic'); setActiveView('tasks'); }}
-          >
-            <span className="category-dot academic" />Academic<span className="category-count">{categoryCounts.Academic}</span>
-          </button>
-          <button
-            className={selectedCategory === 'Training' ? 'category-link selected' : 'category-link'}
-            type="button"
-            onClick={() => { setSelectedCategory('Training'); setActiveView('tasks'); }}
-          >
-            <span className="category-dot training" />Training<span className="category-count">{categoryCounts.Training}</span>
-          </button>
-          <button
-            className={selectedCategory === 'Personal' ? 'category-link selected' : 'category-link'}
-            type="button"
-            onClick={() => { setSelectedCategory('Personal'); setActiveView('tasks'); }}
-          >
-            <span className="category-dot personal" />Personal<span className="category-count">{categoryCounts.Personal}</span>
-          </button>
+        {/* Categories */}
+
+        <p className="sidebar-label category-heading">
+          My categories
+        </p>
+
+        <nav
+          className="category-nav"
+          aria-label="Filter by category"
+        >
+          {CATEGORIES.map((category) => (
+            <button
+              key={category}
+              className={
+                selectedCategory === category
+                  ? 'category-link selected'
+                  : 'category-link'
+              }
+              type="button"
+              onClick={() => {
+                setSelectedCategory(category);
+                setActiveView('tasks');
+              }}
+            >
+              <span
+                className={`category-dot ${category.toLowerCase()}`}
+              />
+
+              {category}
+
+              <span className="category-count">
+                {categoryCounts[category]}
+              </span>
+            </button>
+          ))}
         </nav>
 
         <div className="sidebar-note">
           <span className="note-spark">✳</span>
+
           <strong>A little help goes far.</strong>
-          <p>From your first task to a full semester. Just ask.</p>
-          <button type="button" onClick={() => { setActiveView('tasks'); setIsFormOpen(true); }}>
-            Add a task <span aria-hidden="true">↗</span>
+
+          <p>
+            From your first task to a full semester.
+            Just ask.
+          </p>
+
+          <button
+            type="button"
+            onClick={() => {
+              setActiveView('tasks');
+              setEditingTask(null);
+              setIsFormOpen(true);
+            }}
+          >
+            Add a task
+            <span aria-hidden="true">↗</span>
           </button>
         </div>
-        <div className="profile-row"><span className="avatar">AJ</span><span><strong>Alex Johnson</strong><small>Student-athlete</small></span></div>
+
+        <div className="profile-row">
+          <span className="avatar">AJ</span>
+
+          <span>
+            <strong>Alex Johnson</strong>
+            <small>Student-athlete</small>
+          </span>
+        </div>
+
       </aside>
 
+      {/* Main Workspace */}
+
       <div className="workspace">
+
+        {/* Top Navigation Bar */}
+
         <header className="topbar">
-          <div className="breadcrumb"><span>⌂</span><span>Workspace</span><span>›</span><strong>{activeView === 'calendar' ? 'Calendar' : activeView === 'planner' ? 'Study planner' : 'My tasks'
-            }</strong></div>
-          <time>{formatDate(new Date())}</time>
+
+          <div className="breadcrumb">
+            <span>⌂</span>
+            <span>Workspace</span>
+            <span>›</span>
+
+            <strong>
+              {activeView === 'calendar'
+                ? 'Calendar'
+                : activeView === 'planner'
+                ? 'Study planner'
+                : 'My tasks'}
+            </strong>
+          </div>
+
+          {/* Live Date and Notification Bell */}
+
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '16px',
+            }}
+          >
+            <time>
+              {formatDate(currentDate)}
+            </time>
+
+            <NotificationSettings tasks={tasks} />
+
+          </div>
+
         </header>
 
-        <main className="dashboard">
-          <div className="welcome-row">
-            <div>
-              <p className="eyebrow">A little structure. More room for everything you do.</p>
-              <h1>{activeView === 'calendar' ? 'Your calendar' : activeView === 'planner' ? 'Your study planner' : 'Find your flow, Alex'} <span aria-hidden="true">{activeView === 'calendar' ? '▦' : activeView === 'planner' ? '◷' : '✳'}</span></h1>
-              <p className="welcome-caption">{activeView === 'calendar' ? 'Your tasks, right where they belong.' : 'Make space for what matters today.'}</p>
-            </div>
-            <button className="create-button" type="button" onClick={() => { setEditingTask(null); setIsFormOpen(true); }}>
-              <span aria-hidden="true">+</span> Create task
-            </button>
-          </div>
-          
+        {/* Dashboard */}
 
-          <section className="stats-grid" aria-label="Task summary">
-            <article className="stat-card"><div className="stat-label">Open tasks <span className="stat-icon">▦</span></div><div className="stat-value">{tasks.filter((task) => !task.completed).length}<small> across {CATEGORIES.filter((category) => categoryCounts[category] > 0).length} categories</small></div></article>
-            <article className="stat-card"><div className="stat-label">Due today <span className="stat-icon">▧</span></div><div className="stat-value">{tasks.filter((task) => task.dueDate === today && !task.completed).length}<small> let's make a plan</small></div></article>
-            <article className="stat-card"><div className="stat-label">In progress <span className="stat-icon">◷</span></div><div className="stat-value">{tasks.filter((task) => !task.completed).length}<small> keep the momentum</small></div></article>
-            <article className="stat-card"><div className="stat-label">Completed <span className="stat-icon">✓</span></div><div className="stat-value">{tasks.filter((task) => task.completed).length}<small> nice work so far</small></div></article>
+        <main className="dashboard">
+
+          <div className="welcome-row">
+
+            <div>
+
+              <p className="eyebrow">
+                A little structure. More room for
+                everything you do.
+              </p>
+
+              <h1>
+                {activeView === 'calendar'
+                  ? 'Your calendar'
+                  : activeView === 'planner'
+                  ? 'Your study planner'
+                  : 'Find your flow, Alex'}
+
+                {' '}
+
+                <span aria-hidden="true">
+                  {activeView === 'calendar'
+                    ? '▦'
+                    : activeView === 'planner'
+                    ? '◷'
+                    : '✳'}
+                </span>
+              </h1>
+
+              <p className="welcome-caption">
+                {activeView === 'calendar'
+                  ? 'Your tasks, right where they belong.'
+                  : 'Make space for what matters today.'}
+              </p>
+
+            </div>
+
+            <button
+              className="create-button"
+              type="button"
+              onClick={() => {
+                setEditingTask(null);
+                setIsFormOpen(true);
+              }}
+            >
+              <span aria-hidden="true">+</span>
+              Create task
+            </button>
+
+          </div>
+
+          {/* Dashboard Statistics */}
+
+          <section
+            className="stats-grid"
+            aria-label="Task summary"
+          >
+
+            {/* Open Tasks */}
+
+            <article className="stat-card">
+
+              <div className="stat-label">
+                Open tasks
+                <span className="stat-icon">▦</span>
+              </div>
+
+              <div className="stat-value">
+                {
+                  tasks.filter(
+                    (task) => !task.completed
+                  ).length
+                }
+
+                <small>
+                  {' '}across{' '}
+                  {
+                    CATEGORIES.filter(
+                      (category) =>
+                        categoryCounts[category] > 0
+                    ).length
+                  }
+                  {' '}categories
+                </small>
+              </div>
+
+            </article>
+
+            {/* Due Today */}
+
+            <article className="stat-card">
+
+              <div className="stat-label">
+                Due today
+                <span className="stat-icon">▧</span>
+              </div>
+
+              <div className="stat-value">
+                {
+                  tasks.filter(
+                    (task) =>
+                      task.dueDate === today &&
+                      !task.completed
+                  ).length
+                }
+
+                <small>
+                  {' '}let's make a plan
+                </small>
+              </div>
+
+            </article>
+
+            {/* In Progress */}
+
+            <article className="stat-card">
+
+              <div className="stat-label">
+                In progress
+                <span className="stat-icon">◷</span>
+              </div>
+
+              <div className="stat-value">
+                {
+                  tasks.filter(
+                    (task) => !task.completed
+                  ).length
+                }
+
+                <small>
+                  {' '}keep the momentum
+                </small>
+              </div>
+
+            </article>
+
+            {/* Completed */}
+
+            <article className="stat-card">
+
+              <div className="stat-label">
+                Completed
+                <span className="stat-icon">✓</span>
+              </div>
+
+              <div className="stat-value">
+                {
+                  tasks.filter(
+                    (task) => task.completed
+                  ).length
+                }
+
+                <small>
+                  {' '}nice work so far
+                </small>
+              </div>
+
+            </article>
+
           </section>
 
+          {/* Calendar, Weekly Planner, or Task View */}
+
           {activeView === 'calendar' ? (
-            <CalendarView tasks={tasks} today={today} onEdit={handleEdit} />
-                    ) : activeView === 'planner' ? (
-            <WeeklyPlanner tasks={tasks} today={today} onEdit={handleEdit} />
+
+            <CalendarView
+              tasks={tasks}
+              today={today}
+              onEdit={handleEdit}
+            />
+
+          ) : activeView === 'planner' ? (
+
+            <WeeklyPlanner
+              tasks={tasks}
+              today={today}
+              onEdit={handleEdit}
+            />
+
           ) : (
-            
+
             <div className="content-grid">
+
+              {/* Task List */}
+
               <section className="task-section">
+
                 <div className="section-heading">
-                  <div><h2>{selectedCategory === 'All' ? 'My tasks' : selectedCategory}</h2><span className="result-count">{visibleTasks.length} open</span></div>
-                  <button className="filter-button" type="button" onClick={() => setTaskFilter(taskFilter === 'All tasks' ? 'Upcoming' : 'All tasks')}>
-                    <span aria-hidden="true">☷</span> {taskFilter === 'Upcoming' ? 'Upcoming' : 'Filter'}
+
+                  <div>
+
+                    <h2>
+                      {selectedCategory === 'All'
+                        ? 'My tasks'
+                        : selectedCategory}
+                    </h2>
+
+                    <span className="result-count">
+                      {visibleTasks.length} open
+                    </span>
+
+                  </div>
+
+                  <button
+                    className="filter-button"
+                    type="button"
+                    onClick={() =>
+                      setTaskFilter(
+                        taskFilter === 'All tasks'
+                          ? 'Upcoming'
+                          : 'All tasks'
+                      )
+                    }
+                  >
+                    <span aria-hidden="true">☷</span>
+
+                    {' '}
+
+                    {taskFilter === 'Upcoming'
+                      ? 'Upcoming'
+                      : 'Filter'}
                   </button>
+
                 </div>
-                <div className="task-tabs" role="tablist" aria-label="Task status filter">
-                  {['All tasks', 'Today', 'Upcoming', 'Completed'].map((filter) => (
+
+                {/* Task Status Filters */}
+
+                <div
+                  className="task-tabs"
+                  role="tablist"
+                  aria-label="Task status filter"
+                >
+                  {[
+                    'All tasks',
+                    'Today',
+                    'Upcoming',
+                    'Completed',
+                  ].map((filter) => (
                     <button
                       key={filter}
-                      className={taskFilter === filter ? 'task-tab active' : 'task-tab'}
+                      className={
+                        taskFilter === filter
+                          ? 'task-tab active'
+                          : 'task-tab'
+                      }
                       type="button"
                       role="tab"
-                      aria-selected={taskFilter === filter}
-                      onClick={() => setTaskFilter(filter)}
-                    >{filter}</button>
+                      aria-selected={
+                        taskFilter === filter
+                      }
+                      onClick={() =>
+                        setTaskFilter(filter)
+                      }
+                    >
+                      {filter}
+                    </button>
                   ))}
                 </div>
-                <div className="task-table-head"><span>Task name</span><span>Category</span><span>Due date</span><span>Priority</span><span>Status</span><span>Actions</span></div>
+
+                <div className="task-table-head">
+                  <span>Task name</span>
+                  <span>Category</span>
+                  <span>Due date</span>
+                  <span>Priority</span>
+                  <span>Status</span>
+                  <span>Actions</span>
+                </div>
+
                 <TaskList
                   tasks={visibleTasks}
                   onEdit={handleEdit}
                   onDelete={handleDelete}
-                  onToggleComplete={handleToggleComplete}
+                  onToggleComplete={
+                    handleToggleComplete
+                  }
                   onAddSubtask={handleAddSubtask}
-                  onToggleSubtaskComplete={handleToggleSubtaskComplete}
+                  onToggleSubtaskComplete={
+                    handleToggleSubtaskComplete
+                  }
                 />
+
               </section>
 
+              {/* Insights Column */}
+
               <aside className="insights-column">
+
                 <section className="spotlight-card">
-                  <p className="spotlight-kicker">UP NEXT {nextTask?.dueDate === today ? '· TODAY' : ''}</p>
-                  <h2>{nextTask?.title || 'A clear calendar'}</h2>
-                  <p>{nextTask?.description || 'You have room to plan something new.'}</p>
-                  {nextTask && <div className="spotlight-meta">◷ {nextTask.dueDate} · {nextTask.category}</div>}
-                  {nextTask && <button type="button" onClick={() => handleEdit(nextTask)}>View task <span aria-hidden="true">↗</span></button>}
+
+                  <p className="spotlight-kicker">
+                    UP NEXT
+
+                    {nextTask?.dueDate === today
+                      ? ' · TODAY'
+                      : ''}
+                  </p>
+
+                  <h2>
+                    {nextTask?.title ||
+                      'A clear calendar'}
+                  </h2>
+
+                  <p>
+                    {nextTask?.description ||
+                      'You have room to plan something new.'}
+                  </p>
+
+                  {nextTask && (
+                    <div className="spotlight-meta">
+                      ◷ {nextTask.dueDate}
+                      {' · '}
+                      {nextTask.category}
+                    </div>
+                  )}
+
+                  {nextTask && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleEdit(nextTask)
+                      }
+                    >
+                      View task
+
+                      <span aria-hidden="true">
+                        ↗
+                      </span>
+                    </button>
+                  )}
+
                 </section>
+
+                {/* Category Summary */}
+
                 <section className="rhythm-card">
-                  <div className="rhythm-heading"><h2>Your categories</h2><span aria-hidden="true">↗</span></div>
+
+                  <div className="rhythm-heading">
+                    <h2>Your categories</h2>
+
+                    <span aria-hidden="true">
+                      ↗
+                    </span>
+                  </div>
+
                   {CATEGORIES.map((category) => (
-                    <button className="category-progress" key={category} type="button" onClick={() => setSelectedCategory(category)}>
-                      <span><i className={`category-dot ${category.toLowerCase()}`} />{category}</span>
-                      <strong>{categoryCounts[category]}</strong>
+                    <button
+                      className="category-progress"
+                      key={category}
+                      type="button"
+                      onClick={() =>
+                        setSelectedCategory(category)
+                      }
+                    >
+                      <span>
+
+                        <i
+                          className={`category-dot ${category.toLowerCase()}`}
+                        />
+
+                        {category}
+
+                      </span>
+
+                      <strong>
+                        {categoryCounts[category]}
+                      </strong>
+
                     </button>
                   ))}
-                  <p className="rhythm-caption">Small steps add up. You're doing great.</p>
+
+                  <p className="rhythm-caption">
+                    Small steps add up.
+                    You're doing great.
+                  </p>
+
                 </section>
-                <button className="calendar-shortcut" type="button" onClick={() => setActiveView('calendar')}>▦ <span>See your calendar</span> <span aria-hidden="true">→</span></button>
+
+                <button
+                  className="calendar-shortcut"
+                  type="button"
+                  onClick={() =>
+                    setActiveView('calendar')
+                  }
+                >
+                  ▦
+
+                  <span>See your calendar</span>
+
+                  <span aria-hidden="true">
+                    →
+                  </span>
+                </button>
+
               </aside>
+
             </div>
+
           )}
+
         </main>
+
       </div>
 
+      {/* Create and Edit Task Modal */}
+
       {isFormOpen && (
-        <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) handleCancelEdit(); }}>
-          <section className="task-modal" role="dialog" aria-modal="true" aria-label={editingTask ? 'Edit task' : 'Create task'}>
-            <button className="modal-close" type="button" onClick={handleCancelEdit}>Close</button>
-            <TaskForm onSubmit={handleSave} editingTask={editingTask} onCancel={handleCancelEdit} />
+
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              handleCancelEdit();
+            }
+          }}
+        >
+
+          <section
+            className="task-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={
+              editingTask
+                ? 'Edit task'
+                : 'Create task'
+            }
+          >
+
+            <button
+              className="modal-close"
+              type="button"
+              onClick={handleCancelEdit}
+            >
+              Close
+            </button>
+
+            <TaskForm
+              onSubmit={handleSave}
+              editingTask={editingTask}
+              onCancel={handleCancelEdit}
+            />
+
           </section>
+
         </div>
-      )} 
+
+      )}
+
+      {/* AI Assistant Chatbot */}
 
       <ChatBot tasks={tasks} today={today} />
+
     </div>
   );
 }
